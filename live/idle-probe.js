@@ -152,6 +152,13 @@ export default function (ctx) {
   };
   if (args.cycle && mode === 'mainline') {
     state.battleIncome = String(field(field(entity.Upgrade,'m_CoinIncomeSampler'),'m_Coins'));
+    if (!args.press && phase === 'active') {
+      const report = JSON.parse(load('Hlwd.Game.EnemyHpBarProbe').GetEnemyHpReport());
+      state.enemyHp = {};
+      for (const enemy of report) {
+        if (enemy.damaged && Number.isFinite(enemy.ratio)) state.enemyHp[enemy.id] = enemy.ratio;
+      }
+    }
   }
   Object.assign(state, {unlocked,rebirth:rebirth.IsRebirthUnlocked,free,
     bonusFactor:rebirth.GetMultiplierBonusFactor(),freeMultiplier:rebirth.FreeMultiplier,
@@ -179,6 +186,7 @@ export default function (ctx) {
       receipt.beforeCoins = state.coins;
       receipt.beforeLevel = levels[key];
     } else {
+      if (args.upgradesOnly) return reject('限次升级禁止进入转生流程');
       const expected = {'主线':'转生','转生':'重生','转生确认':'免费转生'}[layer];
       if (cmd.label !== expected || !unlocked || !state.rebirth || state.pending !== cmd.pending || BigInt(state.pending) <= 0n) {
         return reject('不符合转生入口条件');

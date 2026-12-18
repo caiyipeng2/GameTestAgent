@@ -7,7 +7,7 @@ export function parseOptions(args) {
   const values = new Map();
   for (let i=0; i<args.length; i++) {
     const key = args[i];
-    if (!['--idle-root','--samples','--settings-check','--cycle'].includes(key) || values.has(key)) throw new Error(`无效选项 ${key}`);
+    if (!['--idle-root','--samples','--settings-check','--cycle','--cycles','--upgrades','--learn-from'].includes(key) || values.has(key)) throw new Error(`无效选项 ${key}`);
     const value = ['--settings-check','--cycle'].includes(key) ? true : args[++i];
     if (!value || String(value).startsWith('--')) throw new Error(`缺少 ${key} 的值`);
     values.set(key,value);
@@ -18,9 +18,20 @@ export function parseOptions(args) {
   if (!root || !Number.isInteger(samples) || samples < 1 || samples > 120 || (settingsCheck && values.has('--samples'))) {
     throw new Error('需要 --idle-root；--samples 1~120 与 --settings-check 二选一');
   }
-  const cycle = values.has('--cycle');
-  if (cycle && (settingsCheck || values.has('--samples'))) throw new Error('单轮授权不能与采样或设置检查混用');
-  return {root,settingsCheck,samples,cycle};
+  const modes = ['--settings-check','--samples','--cycle','--cycles','--upgrades'];
+  if (modes.filter(key=>values.has(key)).length > 1) throw new Error('采样、设置检查、限次升级和转生模式不能混用');
+  function limit(key,max) {
+    if (!values.has(key)) return 0;
+    const raw = values.get(key);
+    if (!/^[1-9]\d*$/.test(raw) || Number(raw)>max) throw new Error(`${key} 只能指定 1~${max} 的整数`);
+    return Number(raw);
+  }
+  const rounds = values.has('--cycle') ? 1 : limit('--cycles',3);
+  const upgrades = limit('--upgrades',40);
+  const learnFrom = values.get('--learn-from');
+  const cycle = rounds>0 || upgrades>0;
+  if (learnFrom && !cycle) throw new Error('--learn-from 仅适用于升级或转生模式');
+  return {root,settingsCheck,samples,cycle,rounds,upgrades,learnFrom};
 }
 
 export function isFramePng(data,width,height) {

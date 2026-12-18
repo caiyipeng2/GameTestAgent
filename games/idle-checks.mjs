@@ -1,4 +1,15 @@
 export function amount(value) {
+  return parseAmount(value, false);
+}
+
+export function upgradeCost(value) {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= Number.MAX_SAFE_INTEGER) {
+    value = String(value);
+  }
+  return parseAmount(value, true);
+}
+
+function parseAmount(value, roundCost) {
   if (Number.isSafeInteger(value)) return BigInt(value);
   if (typeof value !== 'string' || value.length > 5000) return null;
   const parts = /^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(value);
@@ -9,6 +20,7 @@ export function amount(value) {
   const digits = BigInt(sign + whole + decimals);
   const scale = 10n ** BigInt(Math.abs(power));
   if (power >= 0) return digits * scale;
+  if (roundCost && digits > 0n) return (digits + scale - 1n) / scale;
   return digits % scale === 0n ? digits / scale : null;
 }
 
@@ -67,7 +79,7 @@ export function checkTransition(before, after, profile, tracks) {
     const key = tracks.find(t => t.label === performed.label)?.key;
     const same = key && a.battle && a.battle === b.battle && a.mode === b.mode && b.phase === 'active';
     const level = a.levels?.[key];
-    const coins = amount(a.coins), delta = amount(b.otherCoinDelta), quote = amount(a.quotes?.[key]);
+    const coins = amount(a.coins), delta = amount(b.otherCoinDelta), quote = upgradeCost(a.quotes?.[key]);
     const expected = same && coins != null && delta != null && quote > 0n ? coins + delta - quote : null;
     checks.push(compare('coins',expected,amount(b.coins)),
       compare('upgrade',same && Number.isSafeInteger(level) ? level + 1 : null,b.levels?.[key]));

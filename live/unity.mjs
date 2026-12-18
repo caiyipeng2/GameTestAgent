@@ -19,13 +19,13 @@ export function execValue(result) {
   return response.value;
 }
 
-export function unityDriver(root, folder, cycle = false) {
+export function unityDriver(root, folder, cycle = false, upgradesOnly = false) {
   const cwd = resolve(root);
   const cli = join(cwd,'Tools','unityexec','upe.mjs');
   if (!existsSync(cli)) throw new Error(`未找到 ${cli}，请指定已打开的 Unity 工程根目录`);
   let index = 0;
   function exec(args) {
-    const child = spawnSync(process.execPath,[cli,'exec',probe,'--script-args',JSON.stringify({...args,cycle})],{
+    const child = spawnSync(process.execPath,[cli,'exec',probe,'--script-args',JSON.stringify({...args,cycle,upgradesOnly})],{
       cwd, windowsHide:true, encoding:'utf8', timeout:90000,
       env:{...process.env, UPE_ALLOW_COLD_START:'0', UPE_PROBE_TIMEOUT_MS:'30000'}
     });

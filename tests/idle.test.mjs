@@ -69,6 +69,19 @@ test('按实时报价和余额选择升级，卡关偏向攻击而非固定点�
   assert.equal(choose({coins:'2e500', quotes:{attack:'2e500'}}).label,'升级攻击');
 });
 
+test('小数报价按背包成本向上取整，余额和流水仍须为精确整数', () => {
+  for (const price of ['95.2','9.52e1',95.2]) {
+    const before = {...first,level:3,highest:2,pending:0,coins:'96',quotes:{attack:price}};
+    const choose = coins => createAgent({profile:pack()}).observe(snapshot(1,{...before,coins},[attack])).action;
+    assert.equal(choose('95').type,'wait');
+    assert.equal(choose('96').label,'升级攻击');
+    const after = {...before,coins:'0',levels:{...levels,attack:5},otherCoinDelta:'0'};
+    assert.equal(pair(before,after,attack).find(c=>c.rule==='coins').status,'consistent');
+    assert.equal(pair(before,after,attack,{coins:'1'}).find(c=>c.rule==='coins').status,'suspect');
+    assert.equal(pair(before,after,attack,{coins:'0.8'}).find(c=>c.rule==='coins').status,'inconclusive');
+  }
+});
+
 test('金币流水精确核对：并发收入、缺失流水和重复扣款分开处理', () => {
   const before = {...first,coins:'100000000000000000001',quotes:{attack:'100'}};
   const after = {...first,coins:'99999999999999999961',levels:{...levels,attack:5},otherCoinDelta:'60'};

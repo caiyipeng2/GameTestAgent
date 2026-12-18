@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { amount, checkTransition } from './idle-checks.mjs';
+import { amount, checkTransition, upgradeCost } from './idle-checks.mjs';
 
 export const tracks = [
   {id:1,key:'attack',label:'升级攻击'},
@@ -103,7 +103,7 @@ function plan(state, controls, info) {
   }
   const coins = amount(state.coins);
   const options = tracks.filter(({key,label}) => {
-    const level = state.levels?.[key], price = amount(state.quotes?.[key]);
+    const level = state.levels?.[key], price = upgradeCost(state.quotes?.[key]);
     return present(label,'upgrade') && count(level) && level < info.limits[key]
       && coins != null && price > 0n && coins >= price;
   });
