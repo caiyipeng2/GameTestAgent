@@ -29,7 +29,10 @@ function resetChecks(a, b, info) {
     results.push(compare('level',1,b.level),compare('threshold',
       Number.isSafeInteger(a.highest) ? Math.max(0,a.highest-1) : null,b.threshold));
   }
-  if (mask & 2) results.push(compare('coins',0n,amount(b.coins)));
+  if (mask & 2) {
+    const earned = b.killed > 0 ? amount(b.battleIncome) : 0n;
+    results.push(compare('coins',earned,amount(b.coins)));
+  }
   if (mask & 4) results.push(compare('pending',0n,amount(b.pending)));
   if (mask & 8) {
     const levels = Object.keys(info.limits).map(k => b.levels?.[k]);

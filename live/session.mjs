@@ -7,8 +7,8 @@ export function parseOptions(args) {
   const values = new Map();
   for (let i=0; i<args.length; i++) {
     const key = args[i];
-    if (!['--idle-root','--samples','--settings-check'].includes(key) || values.has(key)) throw new Error(`无效选项 ${key}`);
-    const value = key === '--settings-check' ? true : args[++i];
+    if (!['--idle-root','--samples','--settings-check','--cycle'].includes(key) || values.has(key)) throw new Error(`无效选项 ${key}`);
+    const value = ['--settings-check','--cycle'].includes(key) ? true : args[++i];
     if (!value || String(value).startsWith('--')) throw new Error(`缺少 ${key} 的值`);
     values.set(key,value);
   }
@@ -18,7 +18,9 @@ export function parseOptions(args) {
   if (!root || !Number.isInteger(samples) || samples < 1 || samples > 120 || (settingsCheck && values.has('--samples'))) {
     throw new Error('需要 --idle-root；--samples 1~120 与 --settings-check 二选一');
   }
-  return {root,settingsCheck,samples};
+  const cycle = values.has('--cycle');
+  if (cycle && (settingsCheck || values.has('--samples'))) throw new Error('单轮授权不能与采样或设置检查混用');
+  return {root,settingsCheck,samples,cycle};
 }
 
 export function isFramePng(data,width,height) {
@@ -62,7 +64,7 @@ function command(current,label) {
   return {label,id:matches[0].id,session,frame,battle:state.battle};
 }
 
-export async function runSession({driver,folder,agent,settingsCheck,samples,onStep}) {
+export async function runSession({driver,folder,agent,settingsCheck,samples,onStep,cycle}) {
   const save = (file,item) => appendFileSync(join(folder,file),JSON.stringify(item)+'\n');
   let latest,seq = 0;
   const images = new Set();
@@ -89,6 +91,11 @@ export async function runSession({driver,folder,agent,settingsCheck,samples,onSt
     save('observations.jsonl',input);
     save('trace.jsonl',step);
     onStep?.(step);
+    return step;
+  }
+  if (cycle) {
+    const progress = await cycle.run({capture,record,save,press:cmd => driver.press(cmd)});
+    return {...agent.summary(),cycle:progress};
   }
   if (!settingsCheck) {
     for (let i=0; i<samples; i++) record(await capture());

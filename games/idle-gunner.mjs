@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { amount, checkTransition } from './idle-checks.mjs';
 
-const tracks = [
+export const tracks = [
   {id:1,key:'attack',label:'升级攻击'},
   {id:2,key:'speed',label:'升级攻速'},
   {id:3,key:'income',label:'升级金币获取'}
