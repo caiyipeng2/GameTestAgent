@@ -1,0 +1,4 @@
+{"seq":1,"visible":{"screen":"营地","controls":[{"label":"图鉴","kind":"view","enabled":true},{"label":"地图","kind":"view","enabled":true},{"label":"购买","kind":"unknown","enabled":true}]}}
+{"seq":2,"last":{"seq":1,"label":"图鉴","status":"applied"},"visible":{"screen":"图鉴","controls":[{"label":"返回","kind":"back","enabled":true}]}}
+{"seq":3,"last":{"seq":2,"label":"返回","status":"applied"},"visible":{"screen":"营地","controls":[{"label":"图鉴","kind":"view","enabled":true},{"label":"地图","kind":"view","enabled":true}]}}
+{"seq":4,"last":{"seq":3,"label":"地图","status":"applied"},"visible":{"screen":"地图","controls":[{"label":"地形详情","kind":"view","enabled":true},{"label":"看广告","kind":"unknown","enabled":true}]}}
